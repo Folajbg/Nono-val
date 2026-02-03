@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Valentine</title>
+<style>
+  body, html {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    font-family: 'Comic Sans MS', cursive, sans-serif;
+    text-align: center;
+    background-color: #fff0f5;
+    overflow: hidden;
+  }
+
+  h1 {
+    margin-top: 20px;
+    color: #e91e63;
+    font-size: 2em;
+  }
+
+  .valentine-img {
+    width: 100%;
+    max-width: 400px; /* 4:5 ratio */
+    border-radius: 20px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+  }
+
+  .buttons {
+    margin-top: 30px;
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    position: relative;
+    z-index: 10;
+  }
+
+  button {
+    font-size: 1.5em;
+    padding: 15px 30px;
+    border-radius: 15px;
+    border: none;
+    background: linear-gradient(45deg, #ff4081, #ff80ab);
+    color: white;
+    cursor: pointer;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+    transition: transform 0.2s;
+  }
+
+  button:active {
+    transform: scale(0.95);
+  }
+
+  #loveText {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 3em;
+    color: #ff4081;
+    opacity: 0;
+    z-index: 999;
+    text-shadow: 0 0 20px #ff4081, 0 0 40px #ff80ab, 0 0 60px #ff80ab;
+    transition: opacity 0.5s, transform 0.5s;
+  }
+
+  .sparkle {
+    position: fixed;
+    width: 6px;
+    height: 6px;
+    background: #00bfff;
+    border-radius: 50%;
+    pointer-events: none;
+    opacity: 0.8;
+  }
+</style>
+</head>
+<body>
+
+<h1>My Nono, will you be my Valentine?</h1>
+<img src="my-valentine.png" alt="Cute Valentine" class="valentine-img">
+
+<div class="buttons">
+  <button id="yesBtn">YES</button>
+  <button id="noBtn">NO</button>
+</div>
+
+<div id="loveText">I ❤️ YOU</div>
+
+<script>
+  const yesBtn = document.getElementById('yesBtn');
+  const noBtn = document.getElementById('noBtn');
+  const loveText = document.getElementById('loveText');
+
+  function generateHeartPoints(size, centerX, centerY, numPoints) {
+    const points = [];
+    for(let i = 0; i < numPoints; i++) {
+      const t = (i / numPoints) * Math.PI * 2;
+      const x = size * 16 * Math.pow(Math.sin(t), 3);
+      const y = -size * (13*Math.cos(t) - 5*Math.cos(2*t) - 2*Math.cos(3*t) - Math.cos(4*t));
+      points.push({x: x + centerX, y: y + centerY});
+    }
+    return points;
+  }
+
+  yesBtn.addEventListener('click', () => {
+    loveText.style.opacity = 1;
+    loveText.style.transform = 'translate(-50%, -50%) scale(1.2)';
+    setTimeout(() => loveText.style.transform = 'translate(-50%, -50%) scale(1)', 500);
+
+    const centerX = window.innerWidth / 2;
+    const centerY = window.innerHeight / 2;
+    const heartPoints = generateHeartPoints(10, centerX, centerY, 150);
+
+    let count = 0;
+    const interval = setInterval(() => {
+      if(count > 150) {
+        clearInterval(interval);
+        return;
+      }
+
+      for(let i = 0; i < 5; i++){
+        const idx = (count + i) % heartPoints.length;
+        const point = heartPoints[idx];
+
+        const sparkle = document.createElement('div');
+        sparkle.className = 'sparkle';
+        sparkle.style.left = point.x + (Math.random()*30-15) + 'px';
+        sparkle.style.top = point.y + (Math.random()*30-15) + 'px';
+        sparkle.style.width = 4 + Math.random()*6 + 'px';
+        sparkle.style.height = sparkle.style.width;
+
+        document.body.appendChild(sparkle);
+
+        sparkle.animate([
+          { transform: `translate(0,0) scale(0.5)`, opacity: 0.5 },
+          { transform: `translate(${(Math.random()*40-20)}px, ${(Math.random()*-60)}px) scale(1)`, opacity: 0 }
+        ], { duration: 2000, easing: 'ease-out' });
+
+        setTimeout(() => sparkle.remove(), 2000);
+      }
+
+      count++;
+    }, 50);
+  });
+
+  noBtn.addEventListener('click', () => {
+    alert("😜 Come on, Nono! Say YES! 💖");
+});
+</script>
+
+</body>
+</html>
